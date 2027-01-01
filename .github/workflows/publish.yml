@@ -1,22 +1,27 @@
-
 name: Eitaa Auto Publisher
 
 on:
-  workflow_dispatch:
   schedule:
-    - cron: "0 5 * * *"
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
 
 jobs:
   publish:
     runs-on: ubuntu-latest
     steps:
-      - name: Get repository files
+      - name: Get repository
         uses: actions/checkout@v4
 
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install feedparser requests
 
       - name: Run publisher
+        env:
+          EITAA_TOKEN: ${{ secrets.EITAA_TOKEN }}
+          EITAA_CHANNEL: ${{ secrets.EITAA_CHANNEL }}
         run: python main.py
